@@ -10,14 +10,16 @@ public class CapacitorIpInfoPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "CapacitorIpInfoPlugin"
     public let jsName = "CapacitorIpInfo"
     public let pluginMethods: [CAPPluginMethod] = [
-        CAPPluginMethod(name: "echo", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "getIpAddress", returnType: CAPPluginReturnPromise)
     ]
     private let implementation = CapacitorIpInfo()
 
-    @objc func echo(_ call: CAPPluginCall) {
-        let value = call.getString("value") ?? ""
-        call.resolve([
-            "value": implementation.echo(value)
-        ])
+    @objc func getIpAddress(_ call: CAPPluginCall) {
+        do {
+            let result = try implementation.getIpAddress()
+            call.resolve(result)
+        } catch {
+            call.reject("Failed to get IP address", nil, error)
+        }
     }
 }

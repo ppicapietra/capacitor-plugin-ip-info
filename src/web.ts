@@ -1,10 +1,68 @@
 import { WebPlugin } from '@capacitor/core';
 
-import type { CapacitorIpInfoPlugin } from './definitions';
+import type { CapacitorIpInfoPlugin, IpInfo } from './definitions';
 
-export class CapacitorIpInfoWeb extends WebPlugin implements CapacitorIpInfoPlugin {
-  async echo(options: { value: string }): Promise<{ value: string }> {
-    console.log('ECHO', options);
-    return options;
+export class CapacitorIpInfoWeb
+  extends WebPlugin
+  implements CapacitorIpInfoPlugin
+{
+  async getIpAddress(): Promise<IpInfo> {
+    const isConnected = navigator.onLine;
+
+    if (!isConnected) {
+      throw new Error('No network connection available');
+    }
+
+    try {
+      // For web, we need to use an external API to get the public IP
+      // or use WebRTC to get the local IP
+      const ip = await this.getLocalIpViaWebRTC();
+      return {
+        ip: ip,
+        connected: true,
+      };
+    } catch (error) {
+      throw new Error(
+        `Unable to retrieve IP address: ${(error as Error).message}`,
+      );
+    }
+  }
+
+  private async getLocalIpViaWebRTC(): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const pc = new RTCPeerConnection({
+        iceServers: [],
+      });
+
+      const timeout = setTimeout(() => {
+        pc.close();
+        reject(new Error('Timeout while getting local IP'));
+      }, 5000);
+
+      pc.createDataChannel('');
+
+      pc.createOffer()
+        .then((offer) => pc.setLocalDescription(offer))
+        .catch((err) => {
+          clearTimeout(timeout);
+          pc.close();
+          reject(err);
+        });
+
+      pc.onicecandidate = (ice) => {
+        if (!ice || !ice.candidate || !ice.candidate.candidate) {
+          return;
+        }
+
+        const ipRegex = /([0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3})/;
+        const match = ipRegex.exec(ice.candidate.candidate);
+
+        if (match && match[1]) {
+          clearTimeout(timeout);
+          pc.close();
+          resolve(match[1]);
+        }
+      };
+    });
   }
 }

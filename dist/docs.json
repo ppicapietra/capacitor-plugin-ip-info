@@ -1,0 +1,60 @@
+{
+  "api": {
+    "name": "CapacitorIpInfoPlugin",
+    "slug": "capacitoripinfoplugin",
+    "docs": "",
+    "tags": [],
+    "methods": [
+      {
+        "name": "getIpAddress",
+        "signature": "() => Promise<IpInfo>",
+        "parameters": [],
+        "returns": "Promise<IpInfo>",
+        "tags": [
+          {
+            "name": "returns",
+            "text": "Promise with IP information"
+          },
+          {
+            "name": "throws",
+            "text": "Error if unable to retrieve IP address"
+          }
+        ],
+        "docs": "Get the current local IP address of the device",
+        "complexTypes": [
+          "IpInfo"
+        ],
+        "slug": "getipaddress"
+      }
+    ],
+    "properties": []
+  },
+  "interfaces": [
+    {
+      "name": "IpInfo",
+      "slug": "ipinfo",
+      "docs": "",
+      "tags": [],
+      "methods": [],
+      "properties": [
+        {
+          "name": "ip",
+          "tags": [],
+          "docs": "The local IP address of the device",
+          "complexTypes": [],
+          "type": "string"
+        },
+        {
+          "name": "connected",
+          "tags": [],
+          "docs": "Whether the device is connected to a network",
+          "complexTypes": [],
+          "type": "boolean"
+        }
+      ]
+    }
+  ],
+  "enums": [],
+  "typeAliases": [],
+  "pluginConfigs": []
+}
